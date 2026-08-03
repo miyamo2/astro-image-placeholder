@@ -1,5 +1,8 @@
 # @miyamo2/astro-image-placeholder
 
+[![npm](https://img.shields.io/npm/v/@miyamo2/astro-image-placeholder)](https://www.npmjs.com/package/@miyamo2/astro-image-placeholder)
+[![license](https://img.shields.io/npm/l/@miyamo2/astro-image-placeholder)](./LICENSE)
+
 Blur / LQIP placeholders for Astro images.
 
 Astro already does the hard parts of image handling — build-time optimization of
