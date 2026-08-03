@@ -209,6 +209,34 @@ unified().use(remarkParse).use(() => transform);
 Values on the render context come from the markdown source unescaped — run
 anything you splice into markup through the exported `escapeHtml`.
 
+### Run it at render time, not during content-layer sync
+
+`remarkImagePlaceholder` calls `getImage()`, and `getImage()` is only usable
+while pages are being rendered — from a page, a layout, `getStaticPaths()`, or
+anything they call. Do **not** call it from a content collection loader's
+`load()`.
+
+Rendering markdown at sync time and caching the HTML in the content store is an
+appealing idea, and it breaks the build. Resolving the image service from the
+sync module graph leaves a stale service instance behind in
+`globalThis.astroAsset`, and image generation later fails against a Vite
+environment that has since been torn down. The error you get names neither the
+loader nor this package:
+
+```
+Unable to generate optimized image for /_astro/….png:
+MissingSharp: Could not find Sharp. Please install Sharp (`sharp`) manually …
+```
+
+— on astro 7.1.6, with sharp installed and working. Other versions and
+pipelines report the same underlying problem as `Vite module runner has been
+closed`, failing the whole article render. Both mean the same thing: the call
+happened too early.
+
+Sync itself succeeds either way, so the failure surfaces well after the code
+that caused it. If you see either message, look for a `getImage()` — or a
+markdown render that reaches one — inside a loader.
+
 ### Options
 
 | option | default | |
@@ -228,7 +256,8 @@ reported and the original markdown node is left untouched.
 
 `remarkImagePlaceholder` imports `astro:assets` lazily, and that virtual module
 only exists for code inside Astro's Vite pipeline. This resolves out of the box
-in a normal build; if a bundler configuration externalizes this package out of
+in a normal build — including from `node_modules`, so no `noExternal` entry is
+normally needed. If a bundler configuration externalizes this package out of
 that pipeline you will get an error saying so, fixed with:
 
 ```ts
