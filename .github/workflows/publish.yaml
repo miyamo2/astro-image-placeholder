@@ -25,11 +25,15 @@ jobs:
         with:
           bun-version: latest
 
+      # deliberately no `registry-url`: it makes setup-node write
+      # `//registry.npmjs.org/:_authToken=${NODE_AUTH_TOKEN}` into .npmrc, and
+      # with no NODE_AUTH_TOKEN set that empty credential can win over the OIDC
+      # exchange (actions/setup-node#1551). registry.npmjs.org is the default
+      # anyway, so dropping it costs nothing.
       - name: Setup Node
         uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: 22
-          registry-url: https://registry.npmjs.org
 
       - name: Install dependencies
         run: bun install
@@ -55,8 +59,17 @@ jobs:
             exit 1
           fi
 
-      # trusted publishing: no NODE_AUTH_TOKEN, npm >= 11.5.1 exchanges the OIDC
-      # token for a short-lived credential
+      # Trusted publishing: no NODE_AUTH_TOKEN anywhere. npm >= 11.5.1 exchanges
+      # the workflow's OIDC token for a short-lived credential, and generates the
+      # provenance attestation off the same token.
+      #
+      # This cannot publish the FIRST version. npm only exposes the trusted
+      # publisher settings on a package page, and there is no package page until
+      # something has been published, so 0.1.0 has to go up another way once.
+      # Every version after that comes through here.
+      #
+      # Requires a GitHub-hosted runner; OIDC trusted publishing does not work on
+      # self-hosted ones.
       - name: Publish
         run: |
           npm install -g npm@latest
