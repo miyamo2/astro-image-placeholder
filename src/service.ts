@@ -56,6 +56,21 @@ const infoFor = (
 };
 
 /**
+ * The service's own type.
+ *
+ * `getRemoteSize` is declared here rather than inherited: astro 5's
+ * `LocalImageService` has no such member (it arrived in v6), so leaving it to
+ * the inherited type makes the object literal fail its excess-property check
+ * when the package is typechecked against v5. Declaring it keeps one source
+ * file valid across every astro major in the peer range — v5 just never calls
+ * it.
+ */
+export interface ImagePlaceholderImageService
+  extends Omit<LocalImageService<ImagePlaceholderServiceConfig>, "getRemoteSize"> {
+  getRemoteSize(url: string, imageConfig: any): Promise<Omit<ImageMetadata, "src" | "fsPath">>;
+}
+
+/**
  * Astro's sharp service, plus:
  *
  * - `getRemoteSize` — puts remote dimension probing on a disk cache instead of
@@ -68,7 +83,7 @@ const infoFor = (
  * This covers **remote** images. Local `import`ed assets need
  * `getImagePlaceholder(image)` — see the note on `infoFor` above.
  */
-const imagePlaceholderService: LocalImageService<ImagePlaceholderServiceConfig> = {
+const imagePlaceholderService: ImagePlaceholderImageService = {
   ...sharpService,
 
   async getHTMLAttributes(options, imageConfig) {
