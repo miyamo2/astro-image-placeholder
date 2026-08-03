@@ -1,0 +1,78 @@
+{
+  "name": "@miyamo2/astro-image-placeholder",
+  "version": "0.1.0",
+  "description": "Blur/LQIP placeholders for Astro images, as an Image Service and a remark visitor",
+  "author": "miyamo2",
+  "license": "MIT",
+  "type": "module",
+  "keywords": [
+    "astro",
+    "astro-component",
+    "withastro",
+    "image",
+    "placeholder",
+    "lqip",
+    "blur",
+    "remark"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/miyamo2/astro-image-placeholder.git"
+  },
+  "bugs": {
+    "url": "https://github.com/miyamo2/astro-image-placeholder/issues"
+  },
+  "homepage": "https://github.com/miyamo2/astro-image-placeholder#readme",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./service": {
+      "types": "./dist/service.d.ts",
+      "import": "./dist/service.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "types": "./dist/index.d.ts",
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "sideEffects": false,
+  "scripts": {
+    "build": "rm -rf dist && bun run build:js && bun run build:types",
+    "build:js": "bun build ./src/index.ts ./src/service.ts --outdir ./dist --target node --format esm --splitting --packages external --external 'astro:assets'",
+    "build:types": "tsc --emitDeclarationOnly",
+    "typecheck": "tsc --noEmit",
+    "test": "bun test",
+    "check": "biome check .",
+    "fix": "biome check --write .",
+    "prepublishOnly": "bun run build"
+  },
+  "dependencies": {
+    "p-limit": "^6.2.0",
+    "unist-util-visit": "^5.0.0"
+  },
+  "peerDependencies": {
+    "astro": "^6.0.0 || ^7.0.0",
+    "sharp": "^0.33.0 || ^0.34.0"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "^2.5.6",
+    "@types/bun": "^1.3.14",
+    "@types/mdast": "^4.0.4",
+    "astro": "^7.1.6",
+    "remark-parse": "^11.0.0",
+    "sharp": "^0.34.0",
+    "typescript": "^5.9.3",
+    "unified": "^11.0.5"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "engines": {
+    "node": ">=20.3.0"
+  }
+}
