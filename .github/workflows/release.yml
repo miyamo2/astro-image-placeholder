@@ -1,4 +1,4 @@
-name: Publish
+name: Release
 
 # Publishing a GitHub release is the trigger. `published` (rather than
 # `created`) also covers promoting a draft, which is the usual way to write
