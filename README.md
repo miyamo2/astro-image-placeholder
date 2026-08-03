@@ -15,7 +15,12 @@ This package fills that gap, and nothing else:
 - a **remark visitor** that rewrites images in markdown bodies, so the only
   thing you write is the markup
 
-Requires `astro@^6 || ^7` (`getRemoteSize` is a v6 addition) and `sharp`.
+Requires `astro@^5 || ^6 || ^7` and `sharp`.
+
+On astro 5 everything works except `getRemoteSize`, which is a v6 addition —
+astro 5 simply ignores that hook. This only costs you the cached dimension
+probe behind `inferSize: true`; if you call `getRemoteImageSize()` to pick your
+own `widths` (as below), you lose nothing.
 
 ```bash
 npm install @miyamo2/astro-image-placeholder
